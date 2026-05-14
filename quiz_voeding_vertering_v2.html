@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voeding & Vertering — Klas 3 Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --g50:#E1F5EE;--g100:#9FE1CB;--g400:#1D9E75;--g600:#0F6E56;--g800:#085041;
+  --r50:#FAECE7;--r100:#F5C4B3;--r400:#D85A30;--r600:#993C1D;
+  --b50:#E6F1FB;--b100:#B5D4F4;--b400:#378ADD;--b600:#185FA5;--b800:#0C447C;
+  --a50:#FAEEDA;--a400:#BA7517;
+  --n50:#F7F6F2;--n100:#EEECE6;--n200:#D3D1C7;--n400:#888780;--n600:#5F5E5A;--n800:#2C2C2A;--n900:#1A1A18;
+  --font-d:'DM Serif Display',Georgia,serif;
+  --font-b:'DM Sans',system-ui,sans-serif;
+  --r-sm:8px;--r-md:12px;--r-lg:16px;
+}
+body{font-family:var(--font-b);background:#F0EDE5;color:var(--n900);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:2rem 1rem 5rem}
+header{text-align:center;margin-bottom:2rem;max-width:660px;width:100%}
+header h1{font-family:var(--font-d);font-size:clamp(26px,5vw,42px);font-weight:400;letter-spacing:-0.5px;line-height:1.15}
+header p{margin-top:6px;font-size:14px;color:var(--n400)}
+header .credit{margin-top:4px;font-size:12px;color:var(--n400);font-style:italic}
+.container{width:100%;max-width:660px}
+
+/* level bar */
+.level-bar{display:flex;gap:6px;margin-bottom:1.25rem}
+.lp{flex:1;padding:9px 6px;text-align:center;font-size:11px;font-weight:600;letter-spacing:0.3px;text-transform:uppercase;border-radius:var(--r-sm);border:1.5px solid var(--n100);color:var(--n400);background:#fff;line-height:1.4}
+.lp.active{background:var(--g400);color:#fff;border-color:var(--g400)}
+.lp.done{background:var(--g50);color:var(--g600);border-color:var(--g100)}
+
+/* progress */
+.prog-wrap{height:4px;background:var(--n100);border-radius:2px;margin-bottom:1.25rem;overflow:hidden}
+.prog-fill{height:100%;background:var(--g400);border-radius:2px;transition:width .4s ease}
+
+/* score row */
+.score-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1.25rem}
+.sc{background:#fff;border-radius:var(--r-sm);padding:11px 10px;text-align:center;border:1px solid var(--n100)}
+.sc .sl{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--n400);font-weight:600}
+.sc .sv{font-size:22px;font-weight:600;color:var(--n900);margin-top:2px}
+
+/* question card */
+.q-card{background:#fff;border-radius:var(--r-lg);border:1px solid var(--n100);padding:1.5rem;margin-bottom:1rem}
+.q-badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;padding:4px 10px;border-radius:20px;background:var(--a50);color:var(--a400);margin-bottom:12px}
+.q-text{font-size:15px;line-height:1.7;color:var(--n900);font-weight:500;margin-bottom:1.25rem}
+
+/* MC */
+.mc-opt{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:1.5px solid var(--n100);border-radius:var(--r-sm);margin-bottom:8px;cursor:pointer;background:#fff;transition:border-color .12s,background .12s;font-size:14px;color:var(--n900);line-height:1.5}
+.mc-opt:hover{border-color:var(--n400);background:var(--n50)}
+.mc-opt.sel{border-color:var(--g400);background:var(--g50);color:var(--g800)}
+.mc-opt.ok{border-color:var(--g400);background:var(--g50);color:var(--g800)}
+.mc-opt.no{border-color:var(--r400);background:var(--r50);color:var(--r600)}
+.mc-opt.disabled{pointer-events:none}
+.mc-letter{min-width:26px;height:26px;border-radius:50%;background:var(--n100);color:var(--n600);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.mc-opt.sel .mc-letter{background:var(--g400);color:#fff}
+.mc-opt.ok .mc-letter{background:var(--g400);color:#fff}
+.mc-opt.no .mc-letter{background:var(--r400);color:#fff}
+
+/* drag */
+.hint-txt{font-size:13px;color:var(--n400);margin-bottom:8px}
+.drag-zone{min-height:50px;border:1.5px dashed var(--n200);border-radius:var(--r-sm);padding:10px;display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px;background:var(--n50);transition:border-color .15s}
+.drag-zone.filled{border-style:solid;border-color:var(--g100);background:var(--g50)}
+.chip{padding:7px 13px;border-radius:20px;background:#fff;border:1.5px solid var(--n100);font-size:13px;cursor:pointer;color:var(--n900);font-weight:500;transition:border-color .1s}
+.chip:hover{border-color:var(--g400)}
+.chip.placed{background:var(--g50);color:var(--g800);border-color:var(--g100)}
+.chip-pool{display:flex;flex-wrap:wrap;gap:7px}
+
+/* open */
+.open-ta{width:100%;min-height:96px;padding:12px;font-size:14px;border:1.5px solid var(--n100);border-radius:var(--r-sm);resize:vertical;background:#fff;color:var(--n900);font-family:var(--font-b);line-height:1.6;outline:none;transition:border-color .15s}
+.open-ta:focus{border-color:var(--g400)}
+
+/* feedback */
+.fb{border-radius:var(--r-sm);padding:13px 15px;margin-top:12px;font-size:14px;line-height:1.65}
+.fb-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.fb.ok{background:var(--g50);color:var(--g800);border:1px solid var(--g100)}
+.fb.ok .fb-label{color:var(--g600)}
+.fb.no{background:var(--r50);color:var(--r600);border:1px solid var(--r100)}
+.fb.no .fb-label{color:var(--r400)}
+.fb.ai{background:var(--b50);color:var(--b800);border:1px solid var(--b100)}
+.fb.ai .fb-label{color:var(--b600)}
+.fb.wait{background:var(--n50);color:var(--n400);border:1px solid var(--n100)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:var(--r-sm);font-size:14px;font-weight:600;cursor:pointer;border:none;font-family:var(--font-b);transition:opacity .15s,transform .1s}
+.btn:active{transform:scale(.98)}
+.btn-g{background:var(--g400);color:#fff}
+.btn-g:hover{background:var(--g600)}
+.btn-g:disabled{background:var(--n100);color:var(--n400);cursor:default;transform:none}
+.btn-out{background:#fff;color:var(--n800);border:1.5px solid var(--n100)}
+.btn-out:hover{border-color:var(--n400)}
+
+/* levelup / result */
+.big-screen{background:#fff;border-radius:var(--r-lg);border:1px solid var(--n100);padding:2.5rem 2rem;text-align:center}
+.big-icon{font-size:54px;margin-bottom:1rem}
+.big-title{font-family:var(--font-d);font-size:32px;font-weight:400;margin-bottom:8px}
+.big-sub{font-size:15px;color:var(--n400);margin-bottom:1.5rem}
+.stars{font-size:30px;margin-bottom:1.5rem;letter-spacing:3px}
+.res-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.5rem}
+.rc{background:var(--n50);border-radius:var(--r-sm);padding:14px 8px;border:1px solid var(--n100)}
+.rc .rl{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--n400);font-weight:600}
+.rc .rv{font-size:20px;font-weight:600;color:var(--n900);margin-top:4px}
+
+/* spinner */
+.spin{display:inline-block;width:13px;height:13px;border:2px solid var(--b400);border-top-color:transparent;border-radius:50%;animation:sp .7s linear infinite;vertical-align:middle;margin-right:5px}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+.api-warn{display:none;font-size:12px;color:var(--a400);text-align:center;margin-top:.75rem;padding:9px 12px;background:var(--a50);border-radius:var(--r-sm);border:1px solid #FAC775}
+
+@media(max-width:480px){
+  .level-bar{flex-wrap:wrap}
+  .lp{min-width:calc(33% - 4px);flex:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Voeding &amp; Vertering</h1>
+  <p>Klas 3 — 60 vragen · 3 levels · VWO-niveau</p>
+  <p class="credit">Ontworpen door Moreno Emanuelson</p>
+</header>
+<div class="container" id="app"></div>
+<div class="api-warn" id="api-warn">⚠ AI-feedback werkt alleen via claude.ai. Bespreek je open antwoord met je docent.</div>
+
+<script>
+/* ── DATA ── */
+const LEVELS = [
+{
+  id:1, name:"Level 1", sub:"Herkennen",
+  questions:[
+    // BAS 1
+    {type:"mc",bas:"Bas 1",q:"Welke van de volgende is een plantaardig voedingsmiddel?",opts:["Vlees","Kaas","Spinazie","Ei"],ans:2,ok:"Juist! Spinazie is een blad van een plant.",no:"Vlees, kaas en ei zijn dierlijke voedingsmiddelen. Spinazie (blad) is plantaardig."},
+    {type:"mc",bas:"Bas 1",q:"Welke functie heeft een bouwstof?",opts:["Energie leveren","Nieuwe cellen en weefsels maken","Reserves opslaan","Infecties bestrijden"],ans:1,ok:"Correct! Bouwstoffen helpen bij het maken van nieuwe cellen en weefsels.",no:"Energie leveren is de taak van brandstoffen. Bouwstoffen zijn voor groei, ontwikkeling en herstel."},
+    {type:"mc",bas:"Bas 1",q:"Eiwitten kunnen NIET dienen als…",opts:["Bouwstof","Brandstof","Reservestof","Enzymmateriaal"],ans:2,ok:"Correct! Eiwitten kunnen niet als reservestof worden opgeslagen.",no:"Eiwitten zijn bouw- én brandstof, maar ze dienen niet als reservestof."},
+    {type:"mc",bas:"Bas 1",q:"Welke voedingsstof is een beschermende stof?",opts:["Zetmeel","Vet","Vitamine C","Glucose"],ans:2,ok:"Goed! Vitamines zijn beschermende stoffen die je gezond houden.",no:"Vitamines en mineralen zijn beschermende stoffen. Zetmeel, vet en glucose zijn brandstoffen/reservestoffen."},
+    {type:"mc",bas:"Bas 1",q:"Wat zijn voedingsvezels?",opts:["Verteerbare vetten","Onverteerbare stoffen in plantaardig voedsel","Enzymen in speeksel","Mineralen in vlees"],ans:1,ok:"Correct! Voedingsvezels zijn alle onverteerbare stoffen in plantaardig voedsel.",no:"Voedingsvezels zijn onverteerbare stoffen afkomstig uit planten. Ze zijn dus geen vetten, enzymen of mineralen."},
+    // BAS 5
+    {type:"mc",bas:"Bas 5",q:"Wat is de gemiddelde dagelijkse energiebehoefte vastgesteld door FAO/WHO voor een volwassene?",opts:["1200 kcal","1700 kcal","2250 kcal","3500 kcal"],ans:2,ok:"Juist! FAO en WHO stellen 2250 kcal als gemiddelde norm.",no:"2250 kcal is het gemiddelde. 1700 kcal geldt bij weinig arbeid, 2900 kcal bij zware arbeid."},
+    {type:"mc",bas:"Bas 5",q:"Wat is een gevolg van eiwiттекort bij jonge kinderen?",opts:["Betere groei","Opgeblazen buikje","Meer energie","Sterker immuunsysteem"],ans:1,ok:"Correct! Eiwiттекort veroorzaakt o.a. opgeblazen buikjes bij kinderen.",no:"Eiwiттекort leidt tot langzamere groei, hersenbeschadiging en opgeblazen buikjes."},
+    {type:"mc",bas:"Bas 5",q:"Hoeveel mensen kampten in 2018 met matige of ernstige voedselonzekerheid?",opts:["700 miljoen","1 miljard","2 miljard","3 miljard"],ans:2,ok:"Juist! Ruim een kwart van de wereldbevolking — ca. 2 miljard mensen.",no:"Ongeveer 2 miljard mensen kampten in 2018 met voedselonzekerheid."},
+    // BAS 6
+    {type:"mc",bas:"Bas 6",q:"Wat zijn enzymen?",opts:["Stoffen die verteringsprocessen vertragem","Stoffen die scheikundige processen versnellen","Bouwstenen van cellen","Vitamines in maagsap"],ans:1,ok:"Correct! Enzymen zijn stoffen die scheikundige processen versnellen.",no:"Enzymen versnellen (niet vertragen) scheikundige processen, zoals vertering."},
+    {type:"mc",bas:"Bas 6",q:"Welk orgaan verplaatst voedsel via peristaltische bewegingen?",opts:["Lever","Alvleesklier","Darmkanaal","Galblaas"],ans:2,ok:"Goed! Het darmkanaal heeft kring- en lengtespieren die peristaltiek veroorzaken.",no:"Peristaltiek vindt plaats in het darmkanaal, via kring- en lengtespieren in de wand."},
+    {type:"mc",bas:"Bas 6",q:"Welke stof kan direct door de darmwand worden opgenomen zonder vertering?",opts:["Zetmeel","Eiwitten","Glucose","Vetten"],ans:2,ok:"Juist! Glucose kan direct door de darmwand worden opgenomen.",no:"Glucose, mineralen, vitamines en water worden direct opgenomen. Zetmeel, eiwitten en vetten moeten eerst worden verteerd."},
+    // BAS 7
+    {type:"mc",bas:"Bas 7",q:"Uit welke lagen bestaat de buitenkant van een tand?",opts:["Tandvlees en bot","Kroon en wortel","Glazuur en cement","Tandbeen en tandholte"],ans:2,ok:"Correct! De kroon is bedekt met glazuur, de wortel met cement.",no:"De kroon heeft glazuur (hard) en de wortel heeft cement. Kroon en wortel zijn onderdelen, geen lagen."},
+    {type:"mc",bas:"Bas 7",q:"Wat is de functie van de hoektand?",opts:["Voedsel fijnmalen","Voedsel in stukken afbijten","Verstandskies vervangen","Speeksel mengen"],ans:1,ok:"Goed! Hoektanden bijten stukken voedsel af. Ze zijn puntiger dan snijtanden.",no:"Hoektanden en snijtanden bijten voedsel af. Kiezen malen het fijn."},
+    {type:"mc",bas:"Bas 7",q:"Wat is tandplak?",opts:["Verkalkt tandsteen","Een laag van bacteriën, speeksel en etensresten","Een vitaminetekort","Beschadigend glazuur"],ans:1,ok:"Correct! Tandplak is een dun laagje van bacteriën, speeksel en etensresten.",no:"Tandplak bestaat uit bacteriën, speeksel en etensresten. Tandsteen ontstaat als tandplak verkalkt."},
+    // BAS 8
+    {type:"mc",bas:"Bas 8",q:"Welke organen scheiden de borstholte en de buikholte?",opts:["Longen","Lever","Middenrif","Maag"],ans:2,ok:"Juist! Het middenrif scheidt de borst- en buikholte.",no:"Het middenrif is de spier die de twee holten van elkaar scheidt."},
+    {type:"mc",bas:"Bas 8",q:"Wat is de juiste volgorde van het verteringskanaal?",opts:["Maag → mond → slokdarm → dunne darm","Mond → slokdarm → maag → dunne darm → dikke darm → anus","Mond → maag → slokdarm → dikke darm","Slokdarm → maag → lever → dunne darm"],ans:1,ok:"Perfect! Dat is de juiste route van mond tot anus.",no:"De juiste volgorde is: Mond → slokdarm → maag → dunne darm → dikke darm → anus."},
+    {type:"mc",bas:"Bas 8",q:"Wat produceert de alvleesklier?",opts:["Gal","Speeksel","Alvleessap","Maagsap"],ans:2,ok:"Correct! De alvleesklier produceert alvleessap voor eiwitten, koolhydraten en vetten.",no:"De alvleesklier maakt alvleessap. De lever maakt gal, speekselklieren maken speeksel, en de maagwand maakt maagsap."},
+    {type:"mc",bas:"Bas 8",q:"Wat is de functie van gal?",opts:["Eiwitten verteren","Vetten emulgeren","Koolhydraten verteren","Bacteriën doden"],ans:1,ok:"Goed! Gal emulgeert vetten: het verdeelt grote vetdruppels in kleine druppeltjes.",no:"Gal bevat geen enzymen en verteert dus niet. Het emulgeert vetten (maakt grote druppels klein) zodat enzymen er beter op kunnen werken."},
+    {type:"mc",bas:"Bas 8",q:"Wat is de functie van de dikke darm?",opts:["Voedingsstoffen opnemen","Water onttrekken aan de voedselbrij","Vet emulgeren","Zetmeel verteren"],ans:1,ok:"Juist! De dikke darm onttrekt water aan de brij van onverteerde resten.",no:"De dikke darm onttrekt water. Voedingsstoffen worden opgenomen in de dunne darm."},
+    // BAS 9
+    {type:"mc",bas:"Bas 9",q:"Welk type gebit hebben vleeseters?",opts:["Plooikiezen","Knobbelkiezen","Knipkiezen","Blokvormin kiezen"],ans:2,ok:"Correct! Vleeseters hebben knipkiezen: scherpe kiezen die voedsel in stukken knippen.",no:"Vleeseters hebben knipkiezen. Herbivoren hebben plooikiezen, omnivoren knobbelkiezen."},
+    {type:"mc",bas:"Bas 9",q:"Waarom hebben planteneters een langer darmkanaal dan vleeseters?",opts:["Ze eten meer","Plantaardig voedsel is moeilijker verteerbaar door cellulose","Ze hebben meer water nodig","Ze produceren meer speeksel"],ans:1,ok:"Goed! Cellulose in plantencelwanden maakt plantaardig voedsel moeilijker verteerbaar — dus meer darmlengte nodig.",no:"Plantaardig voedsel bevat cellulose (celwanden) en is daardoor moeilijker verteerbaar. Een langer darmkanaal biedt meer tijd en oppervlak."},
+    // BAS 10
+    {type:"mc",bas:"Bas 10",q:"Wat houdt pasteuriseren in?",opts:["Voedsel invriezen tot -20°C","Verhitten tot 72-100°C om bacteriën te doden","Zout toevoegen","Vacuüm verpakken bij kamertemperatuur"],ans:1,ok:"Correct! Pasteuriseren = verhitten tot 72-100°C, waarbij de meeste bacteriën en schimmels doodgaan.",no:"Pasteuriseren houdt in: verhitten tot 72-100°C. Steriliseren gaat nog verder (130-140°C)."},
+    {type:"mc",bas:"Bas 10",q:"Wat is konfijten?",opts:["Invriezen","Drogen","Veel suiker toevoegen","Zout toevoegen"],ans:2,ok:"Juist! Bij konfijten wordt veel suiker toegevoegd zodat bacteriën en schimmels niet kunnen groeien.",no:"Konfijten = veel suiker toevoegen. Zout toevoegen heet pekelen, drogen is een andere conserveringsmethode."},
+  ]
+},
+{
+  id:2, name:"Level 2", sub:"Begrijpen",
+  questions:[
+    // BAS 1
+    {type:"mc",bas:"Bas 1",q:"Koolhydraten dienen voornamelijk als brandstof. Welke andere functies kunnen ze vervullen?",opts:["Alleen brandstof","Brandstof en bouwstof","Brandstof, bouwstof en reservestof","Beschermende stof"],ans:2,ok:"Goed! Koolhydraten zijn brandstof, maar ook bouwstof en reservestof.",no:"Koolhydraten zijn brandstof (primair), bouwstof én reservestof. Alle drie."},
+    {type:"mc",bas:"Bas 1",q:"Waarom heeft iemand die sport meer energie nodig dan iemand die slaapt?",opts:["Sport verhoogt de lichaamstemperatuur permanent","Spieren verbranden extra brandstof bij beweging","Sport vergroot het lichaam","Sporten verhoogt de groei"],ans:1,ok:"Correct! Bij beweging verbranden spieren extra brandstof (koolhydraten en vetten) voor energie.",no:"Bij lichamelijke inspanning verbranden spieren extra brandstof. Meer beweging = meer energiebehoefte."},
+    {type:"mc",bas:"Bas 1",q:"Welke twee voedingsstoffen kunnen als reservestof worden opgeslagen?",opts:["Eiwitten en vitamines","Koolhydraten en vetten","Water en mineralen","Eiwitten en koolhydraten"],ans:1,ok:"Juist! Koolhydraten (als glycogeen) en vetten worden opgeslagen als reservestoffen.",no:"Koolhydraten en vetten worden als reservestoffen opgeslagen. Eiwitten kunnen dat niet."},
+    {type:"drag",bas:"Bas 1",q:"Koppel elke voedingsstof aan zijn hoofdfunctie. Klik in de juiste volgorde: Eiwitten → Koolhydraten → Vetten → Vitamines",items:["Brandstof","Bouwstof","Beschermende stof","Reservestof & brandstof"],correct_order:["Bouwstof","Brandstof","Reservestof & brandstof","Beschermende stof"],ok:"Perfect! Eiwitten=bouwstof, Koolhydraten=brandstof, Vetten=reservestof & brandstof, Vitamines=beschermende stof.",no:"Eiwitten → Bouwstof | Koolhydraten → Brandstof | Vetten → Reservestof & brandstof | Vitamines → Beschermende stof."},
+    // BAS 5
+    {type:"mc",bas:"Bas 5",q:"Waarom is overvoeding ongezond?",opts:["Te veel vitamines verstoort het immuunsysteem","Overtollig vet slaat op als reservestof en verhoogt kans op hart- en vaatziekten","Te veel koolhydraten beschadigt de lever","Er is geen risico bij overvoeding"],ans:1,ok:"Correct! Teveel vet wordt opgeslagen als reservestof → overgewicht → grotere kans op hart- en vaatziekten.",no:"Overtollig vet wordt opgeslagen als reservestof, wat leidt tot overgewicht en een verhoogd risico op hart- en vaatziekten."},
+    {type:"mc",bas:"Bas 5",q:"Welk continent heeft de sterkste stijging van ondervoeding meegemaakt?",opts:["Europa","Azië","Afrika ten zuiden van de Sahara","Noord-Amerika"],ans:2,ok:"Juist! Vooral Afrika ten zuiden van de Sahara en Latijns-Amerika laten stijging zien.",no:"Afrika ten zuiden van de Sahara (en Latijns-Amerika) laat de sterkste stijging zien."},
+    // BAS 6
+    {type:"mc",bas:"Bas 6",q:"Waarom bevordert voeding met veel vezels de stoelgang?",opts:["Vezels worden opgenomen in het bloed","Vezels prikkelen de spieren in de darmwand, waardoor peristaltiek toeneemt","Vezels produceren verteringssappen","Vezels verdunnen de voedselbrij"],ans:1,ok:"Correct! Vezels prikkelen de darmwandspieren, wat peristaltiek en daarmee de stoelgang bevordert.",no:"Vezels prikkelen de kring- en lengtespieren in de darmwand → meer peristaltiek → betere stoelgang."},
+    {type:"mc",bas:"Bas 6",q:"Waarom verlopen verteringsprocessen sneller met enzymen?",opts:["Enzymen leveren energie voor vertering","Enzymen versnellen scheikundige reacties zonder zelf verbruikt te worden","Enzymen verhogen de lichaamstemperatuur","Enzymen binden voedingsstoffen aan bloed"],ans:1,ok:"Juist! Enzymen zijn katalysatoren: ze versnellen reacties zonder zelf op te raken.",no:"Enzymen zijn biologische katalysatoren — ze versnellen reacties zonder zelf te worden verbruikt."},
+    // BAS 7
+    {type:"mc",bas:"Bas 7",q:"Hoe beschadigt tandplak het glazuur?",opts:["Direct via harde etensresten","Bacteriën zetten suiker om in zuur, dat het glazuur aantast","Tandplak bevat fluoride","Bacteriën produceren calcium dat glazuur oplost"],ans:1,ok:"Correct! Bacteriën in tandplak zetten suiker om in zuur, en dat zuur tast het glazuur aan.",no:"Bacteriën in tandplak fermenteren suiker tot zuur → zuur tast glazuur aan → cariës."},
+    {type:"mc",bas:"Bas 7",q:"Waarom vergroot kauwen de verteringssnelheid?",opts:["Kauwen voegt enzymen toe","Kauwen vergroot het oppervlak van voedsel zodat enzymen beter kunnen inwerken","Kauwen doodt bacteriën","Kauwen verhit voedsel"],ans:1,ok:"Juist! Kleiner voedsel = groter oppervlak → enzymen werken sneller.",no:"Kauwen maakt voedsel kleiner → groter oppervlak → enzymen kunnen op meer plekken tegelijk inwerken → snellere vertering."},
+    {type:"drag",bas:"Bas 7",q:"Zet de lagenopbouw van een tand van buiten naar binnen in de juiste volgorde.",items:["Tandholte","Glazuur","Tandbeen","Cement"],correct_order:["Glazuur","Tandbeen","Cement","Tandholte"],ok:"Goed! Van buiten naar binnen: Glazuur → Tandbeen → Cement (wortel) → Tandholte.",no:"Van buiten naar binnen: Glazuur (kroon) → Tandbeen → Cement (wortel) → Tandholte (met bloedvaten/zenuwen)."},
+    // BAS 8
+    {type:"mc",bas:"Bas 8",q:"Waarom heeft de dunne darm darmvlokken?",opts:["Om voedsel te verteren","Om het oppervlak te vergroten voor snellere opname","Om peristaltiek te verhogen","Om bacteriën te doden"],ans:1,ok:"Correct! Darmvlokken vergroten het oppervlak van de dunne darm enorm, wat opname van voedingsstoffen versnelt.",no:"Darmplooien én darmvlokken vergroten het oppervlak → meer contactoppervlak → snellere opname in het bloed."},
+    {type:"mc",bas:"Bas 8",q:"Welke stof in maagsap doodt bacteriën?",opts:["Enzym","Water","Zoutzuur","Slijm"],ans:2,ok:"Juist! Zoutzuur in maagsap heeft een lage pH en doodt bacteriën in het voedsel.",no:"Zoutzuur (lage pH) doodt bacteriën. Het enzym in maagsap verteert eiwitten."},
+    {type:"mc",bas:"Bas 8",q:"Wat is de functie van het maagportier?",opts:["Maagsap produceren","De maagingang afsluiten","Kleine hoeveelheden voedsel doorlaten naar de twaalfvingerige darm","Vet emulgeren"],ans:2,ok:"Correct! Het maagportier is een kringspier die kleine porties voedselbrij doorlaat naar de twaalfvingerige darm.",no:"Het maagportier reguleert de doorstroom: het laat telkens kleine hoeveelheden voedselbrij door naar de twaalfvingerige darm."},
+    {type:"mc",bas:"Bas 8",q:"Waarom ontstaat diarree?",opts:["Te veel water wordt opgenomen in de dikke darm","Te weinig water wordt opgenomen in de dunne en dikke darm","De dunne darm produceert te veel darmsap","De lever maakt te weinig gal"],ans:1,ok:"Juist! Bij diarree wordt te weinig water opgenomen in bloed → dunne ontlasting.",no:"Diarree ontstaat wanneer te weinig water wordt geabsorbeerd in de dunne en dikke darm."},
+    // BAS 9
+    {type:"mc",bas:"Bas 9",q:"Waarom snijden mensen hun voedsel of koken ze plantaardig voedsel?",opts:["Om voedsel beter te laten ruiken","Om celwanden te breken zodat plantaardig voedsel verteerbaar wordt","Om enzymen te activeren","Om vetten te emulgeren"],ans:1,ok:"Correct! Koken en snijden breken de cellulosewanden van planten, waardoor het verteerbaar wordt voor mensen.",no:"Mensen zijn omnivoren maar missen de enzymen voor cellulose. Koken en snijden breekt de celwanden → verteerbaar."},
+    {type:"mc",bas:"Bas 9",q:"Welk dier heeft het langste darmkanaal in verhouding tot zijn lichaam?",opts:["Carnivoor (5,5x lichaamlengte)","Omnivoor (middellang)","Herbivoor (40m, ~25x lichaamlengte)","Alle zijn even lang"],ans:2,ok:"Goed! Herbivoren hebben een darmkanaal van ca. 40m — zo'n 25x hun lichaamlengte.",no:"Herbivoren (planteneters) hebben een darmkanaal van ~40m ≈ 25x hun lichaamlengte. Carnivoren: ~5,5x."},
+    // BAS 10
+    {type:"mc",bas:"Bas 10",q:"Welke conserveringsmethode gebruikt het principe 'water onttrekken'?",opts:["Invriezen","Pasteuriseren","Drogen","Konfijten"],ans:2,ok:"Juist! Bij drogen wordt water onttrokken. Bacteriën kunnen niet overleven zonder water.",no:"Drogen ontttrekt water aan voedsel. Zonder water kunnen bacteriën niet groeien of vermenigvuldigen."},
+    {type:"mc",bas:"Bas 10",q:"Welke bacterie veroorzaakt voedselvergiftiging?",opts:["Lactobacillus","Salmonella","Streptococcus","E. coli algemeen"],ans:1,ok:"Correct! Salmonella is de bekende veroorzaker van voedselvergiftiging.",no:"Salmonellabacteriën zijn de veroorzaker van voedselvergiftiging die in de les wordt besproken."},
+    {type:"mc",bas:"Bas 10",q:"Steriliseren verschilt van pasteuriseren omdat…",opts:["Steriliseren kouder is","Steriliseren bij hogere temperatuur (130-140°C) gebeurt en ingeblikking/vacuüm volgt","Steriliseren alleen voor vlees geldt","Steriliseren minder lang duurt"],ans:1,ok:"Correct! Steriliseren = 130-140°C + luchtdicht verpakken — doodt álles, ook hittebstendige sporen.",no:"Steriliseren gaat verder dan pasteuriseren: hogere temperatuur (130-140°C) én daarna inblikken of vacuüm verpakken."},
+    {type:"drag",bas:"Bas 10",q:"Koppel de conserveringsmethode aan het voorbeeld. Klik in volgorde: Invriezen → Pasteuriseren → Drogen → Konfijten",items:["Melk verhitten","Vlees bewaren","Krenten maken","Jam maken met suiker"],correct_order:["Vlees bewaren","Melk verhitten","Krenten maken","Jam maken met suiker"],ok:"Perfect! Invriezen=vlees, Pasteuriseren=melk, Drogen=krenten, Konfijten=jam/suiker.",no:"Invriezen → vlees | Pasteuriseren → melk | Drogen → krenten | Konfijten → jam (veel suiker)."},
+  ]
+},
+{
+  id:3, name:"Level 3", sub:"Toepassen & Analyseren",
+  questions:[
+    // BAS 1 diep
+    {type:"open",bas:"Bas 1",q:"Een sporter eet vlak voor een wedstrijd een bord rijst. Leg uit welke voedingsstof hier de primaire rol speelt, via welke functies, en waarom dit verstandig is voor een sporter.",placeholder:"Schrijf hier je antwoord...",concepts:["koolhydraten","brandstof","glucose","energie","spieren","glycogeen"],hint:"Denk aan brandstoffunctie van koolhydraten, energielevering aan spieren, snelle beschikbaarheid."},
+    {type:"mc",bas:"Bas 1",q:"Een dieet waarbij iemand vrijwel geen vetten eet is gevaarlijk, omdat…",opts:["Vetten de enige energiebron zijn","Vetten bouwstof en reservestof zijn, en vetoplosbare vitamines vervoeren","Vetten bacteriën doden","Vetten enzymen activeren"],ans:1,ok:"Juist! Vetten zijn bouwstof, reservestof én nodig om vetoplosbare vitamines op te nemen.",no:"Vetten zijn bouwstof en reservestof, maar ook nodig voor het vervoer van vetoplosbare vitamines (A, D, E, K)."},
+    // BAS 5 diep
+    {type:"open",bas:"Bas 5",q:"Suriname heeft een relatief klein bevolking maar ook een landbouwsector. Redeneer op basis van de lesstof: welke factoren bepalen of een land voldoende voeding heeft voor zijn inwoners? Gebruik minstens drie factoren in je antwoord.",placeholder:"Schrijf hier je antwoord...",concepts:["voedselproductie","verdeling","energiebehoefte","armoede","lichamelijke arbeid","import"],hint:"Denk aan: beschikbaarheid van voedsel, verdeling van rijkdom, soort werk dat mensen doen, hoeveel kcal nodig is per persoon."},
+    // BAS 6 diep
+    {type:"mc",bas:"Bas 6",q:"Welke verklaring beschrijft het BEST waarom onverteerde resten het lichaam verlaten via de anus?",opts:["Het lichaam kan resten niet opslaan","Voedingsvezels bevatten geen bruikbare voedingsstoffen en zijn onverteerbaar — het darmkanaal verplaatst ze via peristaltiek naar buiten","De lever filtert resten en stuurt ze naar de anus","Resten worden omgezet in water en uitgescheiden"],ans:1,ok:"Correct! Onverteerbare resten (vezels) passeren het hele darmkanaal via peristaltiek en verlaten het lichaam als ontlasting.",no:"Vezels zijn onverteerbaar: enzymen kunnen ze niet afbreken. Peristaltiek duwt ze door het kanaal naar de anus."},
+    {type:"open",bas:"Bas 6",q:"Iemand krijgt een medicijn dat alle enzymen in het verteringsstelsel uitschakelt. Wat verwacht je dat er dan met de vertering van eiwitten, koolhydraten en vetten zou gebeuren? Verklaar per voedingsstof.",placeholder:"Schrijf hier je antwoord...",concepts:["enzymen","eiwitvertering","koolhydraatvertering","vetvertering","speeksel","maagsap","alvleessap","darmsap"],hint:"Bedenk welke enzymen per voedingsstof actief zijn en wat zonder enzymen er WEL en NIET kan worden verteerd."},
+    // BAS 7 diep
+    {type:"mc",bas:"Bas 7",q:"Een kind eet extreem veel snoep maar poetst nooit. Welk verterend proces beschrijft best wat er in de mondholte plaatsvindt?",opts:["Speekselamylase verteert suiker direct","Bacteriën in tandplak fermenteren suiker tot zuur dat glazuur aantast — geen vertering maar beschadiging","Snoep wordt direct opgenomen door tandvlees","Suiker versterkt het glazuur"],ans:1,ok:"Juist! Bacteriën zetten suiker om in zuur → glazuur wordt aangetast. Dit is bacteriële fermentatie, geen enzymatische vertering.",no:"Bacteriën fermenteren suiker tot melkzuur. Dat tast het glazuur aan. Het is geen vertering maar een schadelijk bijproces."},
+    {type:"open",bas:"Bas 7",q:"Vergelijk de functie van het gebit bij een plantenetende koe met dat van een vleesetende tijger. Betrek in je antwoord de soort kiezen, de functie van hoektanden en de relatie met het type voedsel.",placeholder:"Schrijf hier je antwoord...",concepts:["plooikiezen","knipkiezen","hoektanden","cellulose","vlees","kauwen","malen"],hint:"Denk aan: plooikiezen vs. knipkiezen, hoektanden aanwezig/afwezig, verband met verteerbaarheid van plantaardig vs. dierlijk voedsel."},
+    // BAS 8 diep
+    {type:"drag",bas:"Bas 8",q:"Zet de organen van het verteringskanaal in de juiste volgorde van mond naar anus.",items:["Dunne darm","Maag","Mond","Slokdarm","Dikke darm","Endeldarm"],correct_order:["Mond","Slokdarm","Maag","Dunne darm","Dikke darm","Endeldarm"],ok:"Uitstekend! Mond → Slokdarm → Maag → Dunne darm → Dikke darm → Endeldarm.",no:"De juiste volgorde: Mond → Slokdarm → Maag → Dunne darm → Dikke darm → Endeldarm → Anus."},
+    {type:"mc",bas:"Bas 8",q:"Een patiënt heeft zijn galblaas laten verwijderen. Welk verteringsproces wordt het meest belemmerd?",opts:["Eiwitvertering in de maag","Koolhydraatvertering in de mond","Vetemulsificatie in de twaalfvingerige darm","Wateropname in de dikke darm"],ans:2,ok:"Correct! Zonder galblaas wordt gal niet tijdelijk opgeslagen — vetvertering (emulsificatie) verloopt minder efficiënt.",no:"Gal emulgeert vetten in de twaalfvingerige darm. Zonder galblaas is er minder geconcentreerde gal beschikbaar → vetemulsificatie minder effectief."},
+    {type:"open",bas:"Bas 8",q:"Een leerling eet een boterham met kaas. Beschrijf stap voor stap wat er met de eiwitten in de kaas gebeurt — welke organen betrokken zijn, welke verteringssappen werken en wat het eindproduct is.",placeholder:"Schrijf hier je antwoord...",concepts:["maagsap","enzym","maag","alvleessap","darmsap","aminozuren","dunne darm","bloedopname"],hint:"Eiwitten worden in de maag begonnen (enzym + zoutzuur), verder in dunne darm (alvleessap + darmsap), eindproduct = aminozuren."},
+    {type:"mc",bas:"Bas 8",q:"Welke verteringssappen bevatten GEEN enzymen?",opts:["Speeksel","Maagsap","Gal","Alvleessap"],ans:2,ok:"Juist! Gal bevat geen enzymen — het werkt alleen mechanisch door vetten te emulgeren.",no:"Gal is de uitzondering: het bevat geen enzymen. Speeksel, maagsap, alvleessap en darmsap bevatten wél enzymen."},
+    {type:"mc",bas:"Bas 8",q:"Waarom is de maag een tijdelijke opslagplaats?",opts:["De maag heeft geen enzymen","Het maagportier laat slechts kleine porties voedsel door naar de twaalfvingerige darm","De maag absorbeert alle voedingsstoffen","Het middenrif sluit de maag af"],ans:1,ok:"Correct! Het maagportier reguleert de doorstroom en zorgt dat de maag voedsel tijdelijk vasthoudt.",no:"Het maagportier (kringspier) laat telkens kleine hoeveelheden door → de maag fungeert als tijdelijke opslagplaats."},
+    // BAS 9 diep
+    {type:"open",bas:"Bas 9",q:"Een wetenschapper onderzoekt het fossiele gebit van een onbekend zoogdier. Hij ziet: geen hoektanden, grote plooikiezen, en een zeer brede kaak. Wat concludeert hij over het dieet van dit dier? Onderbouw je antwoord.",placeholder:"Schrijf hier je antwoord...",concepts:["herbivoor","planteneter","plooikiezen","hoektanden","cellulose","malen","darmlengte"],hint:"Gebruik de kenmerken van herbivoren: plooikiezen, brede kaak voor malen, afwezigheid hoektanden."},
+    {type:"mc",bas:"Bas 9",q:"Een carnivoor heeft een darmkanaal van 5,5x zijn lichaamlengte. Een herbivoor heeft er één van 25x. Welke verklaring klopt het best?",opts:["Carnivoren eten meer","Dierlijk voedsel verteert sneller (geen celwanden), herbivoren hebben meer darmlentge nodig om cellulose te verwerken","Herbivoren drinken meer water","Carnivoren produceren meer enzymen"],ans:1,ok:"Goed! Dierlijk voedsel verteert snel (geen celwanden). Plantencellulose verteert langzaam → langere darm nodig.",no:"Dierlijke cellen hebben geen celwanden → snel verteerbaar → korte darm. Planten hebben cellulose → moeilijk te verteren → lange darm."},
+    // BAS 10 diep
+    {type:"mc",bas:"Bas 10",q:"Waarom werken zout, suiker en azijn als conserveermiddelen?",opts:["Ze verhogen de temperatuur","Ze creëren een omgeving waaraan bacteriën en schimmels niet kunnen groeien","Ze doden enzymen in het voedsel","Ze verlagen de pH alleen bij azijn"],ans:1,ok:"Juist! Bacteriën en schimmels kunnen niet overleven in een te zoute, zoete of zure omgeving.",no:"Hoog zout, hoog suiker en lage pH (zuur) zijn alle drie omstandigheden die ongunstig zijn voor bacteriën en schimmels."},
+    {type:"open",bas:"Bas 10",q:"Een fabrikant wil verse aardbeien het hele jaar beschikbaar houden. Beschrijf twee conserveringsmethodes die hij kan gebruiken, leg per methode het mechanisme uit en noem een nadeel.",placeholder:"Schrijf hier je antwoord...",concepts:["invriezen","drogen","pasteuriseren","confijten","bacteriën","schimmels","water","temperatuur"],hint:"Kies twee methodes uit de les. Beschrijf hoe elke methode bacteriën en schimmels tegengaat, en wat je kwijtraakt (smaak, textuur, voedingswaarde?)."},
+  ]
+}
+];
+
+/* ── STATE ── */
+let S={screen:"quiz",lvl:0,qi:0,score:0,totQ:LEVELS.reduce((a,l)=>a+l.questions.length,0),done:false,selMC:null,drag:[],open:"",aiFb:"",aiWait:false,lvScores:[0,0,0]};
+
+/* ── HELPERS ── */
+const curQ=()=>LEVELS[S.lvl].questions[S.qi];
+const answered=()=>{let n=0;for(let i=0;i<S.lvl;i++)n+=LEVELS[i].questions.length;return n+S.qi;};
+const pct=s=>s/S.totQ;
+const stars=p=>p>=0.8?"★★★":p>=0.5?"★★☆":"★☆☆";
+const medal=p=>p>=0.8?"🏆":p>=0.5?"🥈":"🎯";
+const letters=["A","B","C","D","E","F"];
+const checkDrag=()=>JSON.stringify(S.drag)===JSON.stringify(curQ().correct_order);
+
+/* ── AI FEEDBACK ── */
+async function getAI(q,ans,concepts,hint){
+  S.aiWait=true;render();
+  try{
+    const r=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        model:"claude-sonnet-4-20250514",max_tokens:1000,
+        system:`Je bent een bevlogen biologieleraar klas 3. Geef constructieve feedback op het antwoord van de leerling in 4-5 zinnen. Benoem: (1) wat goed is, (2) wat ontbreekt of onjuist is, (3) een gerichte hint. Spreek de leerling aan met "je". Verwachte kernconcepten: ${concepts.join(", ")}. Hint voor feedback: ${hint}`,
+        messages:[{role:"user",content:`Vraag: ${q}\n\nAntwoord leerling: ${ans||"(geen antwoord ingevuld)"}`}]
+      })
+    });
+    const d=await r.json();
+    S.aiFb=d.content?.[0]?.text||"Feedback niet beschikbaar.";
+    document.getElementById("api-warn").style.display="none";
+  }catch(e){
+    S.aiFb="";
+    document.getElementById("api-warn").style.display="block";
+  }
+  S.aiWait=false;render();
+}
+
+/* ── SUBMIT ── */
+function submit(){
+  const q=curQ();S.done=true;
+  if(q.type==="mc"){if(S.selMC===q.ans){S.score++;S.lvScores[S.lvl]++;}}
+  else if(q.type==="drag"){if(checkDrag()){S.score++;S.lvScores[S.lvl]++;}}
+  else{getAI(q.q,S.open,q.concepts,q.hint);S.score+=0.5;S.lvScores[S.lvl]+=0.5;}
+  render();
+}
+
+/* ── NEXT ── */
+function next(){
+  S.done=false;S.selMC=null;S.drag=[];S.open="";S.aiFb="";
+  const L=LEVELS[S.lvl];
+  if(S.qi+1<L.questions.length){S.qi++;}
+  else if(S.lvl+1<LEVELS.length){S.lvl++;S.qi=0;S.screen="lvlup";}
+  else{S.screen="result";}
+  render();
+}
+
+function reset(){S={screen:"quiz",lvl:0,qi:0,score:0,totQ:S.totQ,done:false,selMC:null,drag:[],open:"",aiFb:"",aiWait:false,lvScores:[0,0,0]};document.getElementById("api-warn").style.display="none";render();}
+
+/* ── RENDER ── */
+function render(){
+  const app=document.getElementById("app");
+
+  if(S.screen==="lvlup"){
+    const prev=LEVELS[S.lvl-1];const s=S.lvScores[S.lvl-1];const p=s/prev.questions.length;
+    app.innerHTML=`<div class="big-screen">
+      <div class="big-icon">${medal(p)}</div>
+      <div class="big-title">${prev.name} voltooid!</div>
+      <div class="stars">${stars(p)}</div>
+      <div class="big-sub">${Math.round(s*10)/10} van de ${prev.questions.length} punten</div>
+      <button class="btn btn-g" onclick="goNext()">Naar ${LEVELS[S.lvl].name} &mdash; ${LEVELS[S.lvl].sub} &rarr;</button>
+    </div>`;return;
+  }
+
+  if(S.screen==="result"){
+    const p=pct(S.score);
+    app.innerHTML=`<div class="big-screen">
+      <div class="big-icon">${medal(p)}</div>
+      <div class="big-title">Quiz voltooid!</div>
+      <div class="stars">${stars(p)}</div>
+      <div class="big-sub">Totaalscore: ${Math.round(S.score*10)/10} / ${S.totQ} &nbsp;|&nbsp; ${Math.round(p*100)}%</div>
+      <div class="res-grid">${LEVELS.map((l,i)=>`<div class="rc"><div class="rl">${l.name}</div><div class="rv">${Math.round(S.lvScores[i]*10)/10}/${l.questions.length}</div></div>`).join("")}</div>
+      <button class="btn btn-out" onclick="reset()" style="width:100%">Opnieuw beginnen</button>
+    </div>`;return;
+  }
+
+  const q=curQ();const tot=answered();const prog=Math.round(tot/S.totQ*100);
+  let body="";
+
+  if(q.type==="mc"){
+    body=q.opts.map((o,i)=>{
+      let cls="mc-opt"+(S.done?(i===q.ans?" ok":(i===S.selMC?" no":"")):(S.selMC===i?" sel":""));
+      const ev=S.done?'class="mc-opt'+( i===q.ans?" ok":i===S.selMC?" no":"")+" disabled\"":`class="${cls}" onclick="sel(${i})"`;
+      return `<div ${S.done?`class="mc-opt${i===q.ans?" ok":i===S.selMC&&i!==q.ans?" no":""} disabled"`:`class="${cls}" onclick="sel(${i})"`}><span class="mc-letter">${letters[i]}</span>${o}</div>`;
+    }).join("");
+    if(S.done){const ok=S.selMC===q.ans;body+=`<div class="fb ${ok?"ok":"no"}"><div class="fb-label">${ok?"✓ Correct":"✗ Niet correct"}</div>${ok?q.ok:q.no}</div>`;}
+  } else if(q.type==="drag"){
+    const pool=q.items.filter(it=>!S.drag.includes(it));
+    body=`<p class="hint-txt">Klik op een item om het te plaatsen. Klik een geplaatst item om het terug te zetten.</p>
+    <div class="drag-zone ${S.drag.length?"filled":""}">
+      ${S.drag.length===0?`<span style="font-size:13px;color:var(--n400)">Items verschijnen hier...</span>`:S.drag.map((it,i)=>`<span class="chip placed" ${S.done?"":"onclick=\"rmItem("+i+")\""}>${i+1}. ${it}${S.done?"":" ×"}</span>`).join("")}
+    </div>
+    <div class="chip-pool">${pool.map(it=>`<span class="chip" ${S.done?"":"onclick=\"addItem('"+it.replace(/'/g,"\\'")+"')\""}>${it}</span>`).join("")}</div>`;
+    if(S.done){const ok=checkDrag();body+=`<div class="fb ${ok?"ok":"no"}"><div class="fb-label">${ok?"✓ Correct":"✗ Niet correct"}</div>${ok?q.ok:q.no}</div>`;}
+  } else {
+    body=`<textarea class="open-ta" placeholder="${q.placeholder}" ${S.done?"disabled":""} oninput="upOpen(this.value)">${S.open}</textarea>`;
+    if(S.done){
+      if(S.aiWait)body+=`<div class="fb wait"><span class="spin"></span>AI-feedback wordt gegenereerd...</div>`;
+      else if(S.aiFb)body+=`<div class="fb ai"><div class="fb-label">✦ AI-feedback</div>${S.aiFb}</div>`;
+    }
+  }
+
+  const canSub=S.done?false:q.type==="mc"?S.selMC!==null:q.type==="drag"?S.drag.length===q.items.length:S.open.trim().length>10;
+  const isLast=S.lvl===LEVELS.length-1&&S.qi===LEVELS[S.lvl].questions.length-1;
+
+  app.innerHTML=`
+    <div class="level-bar">${LEVELS.map((l,i)=>{let c="lp"+(i<S.lvl?" done":i===S.lvl?" active":"");return`<div class="${c}">${l.name}<br><span style="font-size:9px;font-weight:400;opacity:.8">${l.sub}</span></div>`}).join("")}</div>
+    <div class="prog-wrap"><div class="prog-fill" style="width:${prog}%"></div></div>
+    <div class="score-row">
+      <div class="sc"><div class="sl">Score</div><div class="sv">${Math.round(S.score*10)/10}</div></div>
+      <div class="sc"><div class="sl">Vraag</div><div class="sv">${tot+1}/${S.totQ}</div></div>
+      <div class="sc"><div class="sl">Level</div><div class="sv">${S.lvl+1}/3</div></div>
+    </div>
+    <div class="q-card">
+      <div class="q-badge">${q.bas} &nbsp;·&nbsp; Vraag ${S.qi+1}/${LEVELS[S.lvl].questions.length}</div>
+      <div class="q-text">${q.q}</div>
+      ${body}
+    </div>
+    ${!S.done
+      ?`<button id="sub-btn" class="btn btn-g" onclick="submit()" ${canSub?"":"disabled"}>Controleer antwoord</button>`
+      :`<button class="btn btn-g" onclick="next()" ${S.aiWait?"disabled":""}>${isLast?"Bekijk resultaat &rarr;":"Volgende vraag &rarr;"}</button>`
+    }`;
+}
+
+window.sel=i=>{if(!S.done){S.selMC=i;render();}};
+window.addItem=it=>{if(!S.done){S.drag.push(it);render();}};
+window.rmItem=i=>{if(!S.done){S.drag.splice(i,1);render();}};
+window.upOpen=v=>{S.open=v;const btn=document.getElementById("sub-btn");if(btn)btn.disabled=v.trim().length<=10;};
+window.goNext=()=>{S.screen="quiz";render();};
+
+render();
+</script>
+</body>
+</html>
